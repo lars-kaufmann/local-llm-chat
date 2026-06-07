@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f2d1a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<title>⚽ WM 2026 Tippspiel</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#1a6e3c;--gd:#0d2e1a;--gl:#2ecc71;
+  --gold:#f5a623;
+  --bg:#111827;--bg2:#1f2937;--bg3:#374151;
+  --tx:#f9fafb;--mu:#9ca3af;--bd:#374151;
+  --red:#ef4444;--blue:#3b82f6;
+  --r:12px;--th:60px;--hh:56px;
+}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--tx);height:100dvh;overflow:hidden;
+  display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+/* HEADER */
+.hdr{height:var(--hh);background:var(--gd);border-bottom:2px solid var(--g);
+  display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0}
+.hdr-logo{font-size:26px}
+.hdr-txt{flex:1}.hdr-txt h1{font-size:15px;font-weight:800;color:var(--gold);line-height:1.1}
+.hdr-txt p{font-size:11px;color:var(--mu)}
+.pbtn{background:var(--g);border:none;border-radius:20px;color:#fff;padding:7px 13px;
+  font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* CONTENT */
+.cnt{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.cnt::-webkit-scrollbar{width:4px}
+.cnt::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+/* TABS */
+.tabs{height:var(--th);background:var(--bg2);border-top:1px solid var(--bd);
+  display:flex;flex-shrink:0}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;background:none;border:none;color:var(--mu);font-size:10px;font-weight:600;
+  cursor:pointer;padding:6px 0;-webkit-tap-highlight-color:transparent;transition:color .15s}
+.tab .ic{font-size:20px}.tab.on{color:var(--gold)}
+/* VIEWS */
+.vw{display:none;padding:16px}.vw.on{display:block}
+/* SECTION */
+.sh{font-size:13px;font-weight:800;color:var(--gold);text-transform:uppercase;
+  letter-spacing:.5px;margin:14px 0 8px}
+.sh:first-child{margin-top:0}
+.gh{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);
+  letter-spacing:1px;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--bd)}
+.gh:first-child{margin-top:0}
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.clbl{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);
+  letter-spacing:.5px;margin-bottom:10px}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:10px;text-align:center}
+.sn{font-size:22px;font-weight:800;color:var(--gold)}.sl{font-size:10px;color:var(--mu);margin-top:1px}
+/* LEADERBOARD */
+.lbr{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--bd);
+  border-radius:var(--r);padding:12px 14px;margin-bottom:8px}
+.lbr.me{border-color:var(--gold)}
+.lbrk{font-size:20px;min-width:30px;text-align:center;font-weight:800}
+.ava{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:18px;font-weight:800;flex-shrink:0}
+.lbi{flex:1;min-width:0}
+.lbn{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbs{font-size:11px;color:var(--mu);margin-top:1px}
+.lbp{font-size:22px;font-weight:800;color:var(--gold)}
+/* CHIPS */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:5px 12px;border-radius:16px;border:1px solid var(--bd);background:var(--bg2);
+  color:var(--mu);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;transition:all .15s}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+/* GAME CARD */
+.gc{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);
+  margin-bottom:8px;overflow:hidden}
+.gc.done{border-color:var(--g)}.gc.tip{border-left:3px solid var(--gold)}
+.gm{background:var(--bg3);padding:5px 12px;display:flex;justify-content:space-between;
+  align-items:center;font-size:10px;color:var(--mu)}
+.gbdg{background:rgba(26,110,60,.3);color:var(--gl);border-radius:4px;
+  padding:1px 6px;font-size:10px;font-weight:700}
+.glive{color:var(--red);font-weight:700;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.gg{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px;gap:8px}
+.gt{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gfl{font-size:30px;line-height:1}.gnm{font-size:11px;font-weight:600;text-align:center;line-height:1.3}
+.gsc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:76px}
+.gsn{font-size:26px;font-weight:900;background:var(--bg3);border-radius:8px;
+  padding:4px 10px;min-width:76px;text-align:center;line-height:1.2;
+  font-variant-numeric:tabular-nums}
+.gsn.res{color:var(--gl)}.gsl{font-size:10px;color:var(--mu)}
+.pb{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:2px}
+.pb.ex{background:rgba(46,204,113,.15);color:var(--gl)}
+.pb.tn{background:rgba(59,130,246,.15);color:var(--blue)}
+.pb.ms{background:rgba(239,68,68,.15);color:var(--red)}
+/* TIP INPUT */
+.trow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:0 12px 10px;gap:6px}
+.ti{display:block;width:100%;height:42px;background:var(--bg3);border:1.5px solid var(--bd);
+  border-radius:8px;color:var(--tx);font-size:20px;font-weight:700;text-align:center;
+  -moz-appearance:textfield;appearance:textfield}
+.ti:focus{border-color:var(--gold);outline:none}
+.ti::-webkit-inner-spin-button,.ti::-webkit-outer-spin-button{-webkit-appearance:none}
+.tsep{font-size:22px;font-weight:700;color:var(--mu);text-align:center}
+.tsave{margin:0 12px 12px;width:calc(100% - 24px);padding:10px;background:var(--gold);
+  color:#111;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.tsave:active{filter:brightness(.9)}
+/* BUTTONS */
+.btn{padding:10px 16px;border-radius:8px;border:none;font-size:13px;font-weight:700;
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:active{filter:brightness(.85)}
+.bg{background:var(--g);color:#fff}.bgo{background:var(--gold);color:#111}
+.br{background:var(--red);color:#fff}.bgr{background:var(--bg3);color:var(--tx)}
+.bsm{padding:6px 12px;font-size:12px}.bbl{width:100%}
+/* INPUTS */
+input[type=text],input[type=password],textarea,select{
+  background:var(--bg3);border:1.5px solid var(--bd);border-radius:8px;
+  color:var(--tx);padding:10px 12px;font-size:14px;font-family:inherit;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+.ri{width:44px;height:38px;text-align:center;font-size:16px;font-weight:700;
+  padding:6px 4px;border-radius:6px;background:var(--bg3);border:1.5px solid var(--bd);
+  color:var(--tx);-moz-appearance:textfield;appearance:textfield}
+.ri:focus{border-color:var(--gl);outline:none}
+.ri::-webkit-inner-spin-button{-webkit-appearance:none}
+/* OVERLAY */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;
+  display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.ovb{background:var(--bg2);border-radius:20px 20px 0 0;padding:20px;
+  width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+.ovt{font-size:18px;font-weight:800;text-align:center;margin-bottom:16px}
+.psi{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;cursor:pointer;
+  border:2px solid transparent;margin-bottom:8px;background:var(--bg3);
+  -webkit-tap-highlight-color:transparent}
+.psi:active,.psi.on{border-color:var(--gl)}
+.psn{font-size:15px;font-weight:700;flex:1}.psp{font-size:12px;color:var(--mu)}
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--th) + 12px);left:50%;
+  transform:translateX(-50%) translateY(20px);background:var(--gd);border:1px solid var(--g);
+  color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;
+  z-index:999;pointer-events:none;opacity:0;transition:all .25s;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* WINNER CARD */
+.wcard{background:linear-gradient(135deg,rgba(26,110,60,.25),rgba(31,41,55,.9));
+  border:1px solid var(--g);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.wtitle{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:8px}
+/* ADMIN */
+.alck{text-align:center;padding:50px 20px}
+.alck .lk{font-size:52px;margin-bottom:14px}
+.alck p{color:var(--mu);margin-bottom:20px;font-size:14px}
+.rrow{display:flex;align-items:center;gap:6px;padding:8px 12px}
+.rteam{flex:1;font-size:12px;display:flex;align-items:center;gap:4px;overflow:hidden}
+.rteam span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rteam.rt{flex-direction:row-reverse;text-align:right}
+.rsep{color:var(--mu);font-weight:700;flex-shrink:0}
+/* SCORE LEGEND */
+.leg{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.legr{display:flex;align-items:center;gap:8px}
+.legd{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--mu)}
+.empty .big{font-size:52px;margin-bottom:12px}
+@media(min-width:480px){
+  .ovb{border-radius:20px;margin:20px}
+  .vw{max-width:600px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <span class="hdr-logo">⚽</span>
+  <div class="hdr-txt"><h1>WM 2026 Tippspiel</h1><p>USA · Kanada · Mexiko · 11.06–19.07.2026</p></div>
+  <button class="pbtn" id="pbtn" onclick="openOv()"><span id="pblbl">Anmelden</span></button>
+</header>
+<div class="cnt" id="cnt"></div>
+<nav class="tabs">
+  <button class="tab on" id="t-lb"    onclick="sv('lb')"   ><span class="ic">🏆</span>Tabelle</button>
+  <button class="tab"    id="t-games" onclick="sv('games')"><span class="ic">📅</span>Spielplan</button>
+  <button class="tab"    id="t-tips"  onclick="sv('tips')" ><span class="ic">✏️</span>Tipps</button>
+  <button class="tab"    id="t-admin" onclick="sv('admin')"><span class="ic">🔧</span>Admin</button>
+</nav>
+<div class="ov" id="ov" style="display:none">
+  <div class="ovb">
+    <div class="ovt">Wer bist du?</div>
+    <div id="ovpl"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <input type="text" id="npi" placeholder="Neuer Name..." style="flex:1">
+      <button class="btn bg bsm" onclick="addFromOv()">+</button>
+    </div>
+    <button class="btn bgr bbl" style="margin-top:10px" onclick="closeOv()">Abbrechen</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// ── DATA ─────────────────────────────────────────────────────
+const FL={
+  'Mexiko':'🇲🇽','Südafrika':'🇿🇦','Südkorea':'🇰🇷','Tschechien':'🇨🇿',
+  'Kanada':'🇨🇦','Schweiz':'🇨🇭','Katar':'🇶🇦','Bosnien':'🇧🇦',
+  'Brasilien':'🇧🇷','Marokko':'🇲🇦','Haiti':'🇭🇹','Schottland':'🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+  'USA':'🇺🇸','Paraguay':'🇵🇾','Australien':'🇦🇺','Türkei':'🇹🇷',
+  'Deutschland':'🇩🇪','Elfenbeinküste':'🇨🇮','Ecuador':'🇪🇨','Curaçao':'🇨🇼',
+  'Niederlande':'🇳🇱','Japan':'🇯🇵','Tunesien':'🇹🇳','Schweden':'🇸🇪',
+  'Belgien':'🇧🇪','Ägypten':'🇪🇬','Iran':'🇮🇷','Neuseeland':'🇳🇿',
+  'Spanien':'🇪🇸','Uruguay':'🇺🇾','Saudi-Arabien':'🇸🇦','Kap Verde':'🇨🇻',
+  'Frankreich':'🇫🇷','Senegal':'🇸🇳','Irak':'🇮🇶','Norwegen':'🇳🇴',
+  'Argentinien':'🇦🇷','Österreich':'🇦🇹','Algerien':'🇩🇿','Jordanien':'🇯🇴',
+  'Portugal':'🇵🇹','Kolumbien':'🇨🇴','Usbekistan':'🇺🇿','DR Kongo':'🇨🇩',
+  'England':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','Kroatien':'🇭🇷','Ghana':'🇬🇭','Panama':'🇵🇦',
+};
+
+// [id,grp,md,t1,t2,date,time,venue]
+const GD=[
+  ['A1','A',1,'Mexiko','Südafrika','2026-06-11','21:00','Estadio Azteca, Mexiko City'],
+  ['A2','A',1,'Südkorea','Tschechien','2026-06-12','04:00','Estadio Akron, Guadalajara'],
+  ['A3','A',2,'Tschechien','Südafrika','2026-06-18','18:00','Mercedes-Benz Stadium, Atlanta'],
+  ['A4','A',2,'Mexiko','Südkorea','2026-06-18','21:00','Estadio Akron, Guadalajara'],
+  ['A5','A',3,'Mexiko','Tschechien','2026-06-24','21:00','Estadio Azteca, Mexiko City'],
+  ['A6','A',3,'Südafrika','Südkorea','2026-06-24','21:00','Estadio BBVA, Monterrey'],
+  ['B1','B',1,'Kanada','Schweiz','2026-06-12','00:00','BMO Field, Toronto'],
+  ['B2','B',1,'Katar','Bosnien','2026-06-12','21:00','BC Place, Vancouver'],
+  ['B3','B',2,'Schweiz','Katar','2026-06-18','00:00','Lumen Field, Seattle'],
+  ['B4','B',2,'Bosnien','Kanada','2026-06-18','03:00','BMO Field, Toronto'],
+  ['B5','B',3,'Kanada','Katar','2026-06-24','00:00','BC Place, Vancouver'],
+  ['B6','B',3,'Schweiz','Bosnien','2026-06-24','00:00','Lumen Field, Seattle'],
+  ['C1','C',1,'Brasilien','Haiti','2026-06-13','00:00','Hard Rock Stadium, Miami'],
+  ['C2','C',1,'Marokko','Schottland','2026-06-12','22:00','NRG Stadium, Houston'],
+  ['C3','C',2,'Haiti','Marokko','2026-06-18','22:00','Hard Rock Stadium, Miami'],
+  ['C4','C',2,'Schottland','Brasilien','2026-06-19','01:00','AT&T Stadium, Dallas'],
+  ['C5','C',3,'Brasilien','Marokko','2026-06-25','21:00','MetLife Stadium, New Jersey'],
+  ['C6','C',3,'Haiti','Schottland','2026-06-25','21:00','Hard Rock Stadium, Miami'],
+  ['D1','D',1,'USA','Türkei','2026-06-13','21:00','MetLife Stadium, New Jersey'],
+  ['D2','D',1,'Paraguay','Australien','2026-06-14','00:00','AT&T Stadium, Dallas'],
+  ['D3','D',2,'Türkei','Paraguay','2026-06-20','00:00','Gillette Stadium, Boston'],
+  ['D4','D',2,'Australien','USA','2026-06-19','22:00','Levi\'s Stadium, San Francisco'],
+  ['D5','D',3,'USA','Paraguay','2026-06-26','03:00','MetLife Stadium, New Jersey'],
+  ['D6','D',3,'Australien','Türkei','2026-06-26','03:00','AT&T Stadium, Dallas'],
+  ['E1','E',1,'Deutschland','Curaçao','2026-06-14','19:00','NRG Stadium, Houston'],
+  ['E2','E',1,'Elfenbeinküste','Ecuador','2026-06-14','22:00','Arrowhead Stadium, Kansas City'],
+  ['E3','E',2,'Deutschland','Elfenbeinküste','2026-06-20','22:00','BMO Field, Toronto'],
+  ['E4','E',2,'Ecuador','Curaçao','2026-06-20','19:00','SoFi Stadium, Los Angeles'],
+  ['E5','E',3,'Deutschland','Ecuador','2026-06-25','22:00','MetLife Stadium, New Jersey'],
+  ['E6','E',3,'Elfenbeinküste','Curaçao','2026-06-25','22:00','NRG Stadium, Houston'],
+  ['F1','F',1,'Niederlande','Tunesien','2026-06-13','22:00','Lincoln Financial Field, Philadelphia'],
+  ['F2','F',1,'Japan','Schweden','2026-06-14','04:00','Levi\'s Stadium, San Francisco'],
+  ['F3','F',2,'Tunesien','Japan','2026-06-20','04:00','Arrowhead Stadium, Kansas City'],
+  ['F4','F',2,'Schweden','Niederlande','2026-06-20','21:00','Lincoln Financial Field, Philadelphia'],
+  ['F5','F',3,'Niederlande','Japan','2026-06-26','00:00','SoFi Stadium, Los Angeles'],
+  ['F6','F',3,'Tunesien','Schweden','2026-06-26','00:00','Gillette Stadium, Boston'],
+  ['G1','G',1,'Belgien','Iran','2026-06-15','01:00','AT&T Stadium, Dallas'],
+  ['G2','G',1,'Ägypten','Neuseeland','2026-06-14','22:00','Hard Rock Stadium, Miami'],
+  ['G3','G',2,'Iran','Ägypten','2026-06-21','01:00','NRG Stadium, Houston'],
+  ['G4','G',2,'Neuseeland','Belgien','2026-06-21','04:00','Levi\'s Stadium, San Francisco'],
+  ['G5','G',3,'Belgien','Ägypten','2026-06-27','00:00','AT&T Stadium, Dallas'],
+  ['G6','G',3,'Iran','Neuseeland','2026-06-27','00:00','Hard Rock Stadium, Miami'],
+  ['H1','H',1,'Spanien','Uruguay','2026-06-15','21:00','AT&T Stadium, Dallas'],
+  ['H2','H',1,'Saudi-Arabien','Kap Verde','2026-06-15','18:00','Arrowhead Stadium, Kansas City'],
+  ['H3','H',2,'Uruguay','Saudi-Arabien','2026-06-21','21:00','Hard Rock Stadium, Miami'],
+  ['H4','H',2,'Kap Verde','Spanien','2026-06-22','00:00','MetLife Stadium, New Jersey'],
+  ['H5','H',3,'Spanien','Saudi-Arabien','2026-06-27','21:00','AT&T Stadium, Dallas'],
+  ['H6','H',3,'Uruguay','Kap Verde','2026-06-27','21:00','Hard Rock Stadium, Miami'],
+  ['I1','I',1,'Frankreich','Senegal','2026-06-16','21:00','MetLife Stadium, New Jersey'],
+  ['I2','I',1,'Irak','Norwegen','2026-06-16','18:00','Gillette Stadium, Boston'],
+  ['I3','I',2,'Senegal','Irak','2026-06-22','21:00','Arrowhead Stadium, Kansas City'],
+  ['I4','I',2,'Norwegen','Frankreich','2026-06-22','18:00','Lincoln Financial Field, Philadelphia'],
+  ['I5','I',3,'Frankreich','Irak','2026-06-28','03:00','MetLife Stadium, New Jersey'],
+  ['I6','I',3,'Senegal','Norwegen','2026-06-28','03:00','Gillette Stadium, Boston'],
+  ['J1','J',1,'Argentinien','Österreich','2026-06-16','03:00','Hard Rock Stadium, Miami'],
+  ['J2','J',1,'Algerien','Jordanien','2026-06-16','00:00','NRG Stadium, Houston'],
+  ['J3','J',2,'Österreich','Algerien','2026-06-22','03:00','Soldier Field, Chicago'],
+  ['J4','J',2,'Jordanien','Argentinien','2026-06-23','00:00','Hard Rock Stadium, Miami'],
+  ['J5','J',3,'Argentinien','Algerien','2026-06-28','21:00','MetLife Stadium, New Jersey'],
+  ['J6','J',3,'Jordanien','Österreich','2026-06-28','21:00','Soldier Field, Chicago'],
+  ['K1','K',1,'Portugal','Kolumbien','2026-06-17','21:00','Lincoln Financial Field, Philadelphia'],
+  ['K2','K',1,'Usbekistan','DR Kongo','2026-06-17','00:00','SoFi Stadium, Los Angeles'],
+  ['K3','K',2,'Kolumbien','Usbekistan','2026-06-23','21:00','Levi\'s Stadium, San Francisco'],
+  ['K4','K',2,'DR Kongo','Portugal','2026-06-23','18:00','Lincoln Financial Field, Philadelphia'],
+  ['K5','K',3,'Portugal','Usbekistan','2026-06-28','00:00','AT&T Stadium, Dallas'],
+  ['K6','K',3,'DR Kongo','Kolumbien','2026-06-28','00:00','SoFi Stadium, Los Angeles'],
+  ['L1','L',1,'England','Ghana','2026-06-17','22:00','Lumen Field, Seattle'],
+  ['L2','L',1,'Kroatien','Panama','2026-06-17','19:00','BC Place, Vancouver'],
+  ['L3','L',2,'Ghana','Kroatien','2026-06-23','22:00','Arrowhead Stadium, Kansas City'],
+  ['L4','L',2,'Panama','England','2026-06-23','19:00','Hard Rock Stadium, Miami'],
+  ['L5','L',3,'England','Kroatien','2026-06-29','00:00','MetLife Stadium, New Jersey'],
+  ['L6','L',3,'Ghana','Panama','2026-06-29','00:00','Lumen Field, Seattle'],
+];
+const GAMES=GD.map(([id,g,md,t1,t2,date,time,venue])=>({id,g,md,t1,t2,date,time,venue,ko:false}));
+
+const KRL={'R32':'Runde der letzten 32','R16':'Achtelfinale','QF':'Viertelfinale',
+  'SF':'Halbfinale','P3':'Spiel um Platz 3','FIN':'🏆 Finale'};
+
+const KGD=[
+  // R32
+  {id:'R32-1',rnd:'R32',num:1,date:'2026-06-28',time:'21:00',venue:'MetLife Stadium, New Jersey'},
+  {id:'R32-2',rnd:'R32',num:2,date:'2026-06-29',time:'00:00',venue:'AT&T Stadium, Dallas'},
+  {id:'R32-3',rnd:'R32',num:3,date:'2026-06-29',time:'21:00',venue:'Hard Rock Stadium, Miami'},
+  {id:'R32-4',rnd:'R32',num:4,date:'2026-06-30',time:'00:00',venue:'Arrowhead Stadium, Kansas City'},
+  {id:'R32-5',rnd:'R32',num:5,date:'2026-06-30',time:'21:00',venue:'Gillette Stadium, Boston'},
+  {id:'R32-6',rnd:'R32',num:6,date:'2026-07-01',time:'00:00',venue:'SoFi Stadium, Los Angeles'},
+  {id:'R32-7',rnd:'R32',num:7,date:'2026-07-01',time:'21:00',venue:'Lincoln Financial Field, Philadelphia'},
+  {id:'R32-8',rnd:'R32',num:8,date:'2026-07-02',time:'00:00',venue:'Levi\'s Stadium, San Francisco'},
+  {id:'R32-9',rnd:'R32',num:9,date:'2026-07-02',time:'21:00',venue:'BMO Field, Toronto'},
+  {id:'R32-10',rnd:'R32',num:10,date:'2026-07-03',time:'00:00',venue:'BC Place, Vancouver'},
+  {id:'R32-11',rnd:'R32',num:11,date:'2026-07-03',time:'21:00',venue:'Estadio Azteca, Mexiko City'},
+  {id:'R32-12',rnd:'R32',num:12,date:'2026-07-04',time:'00:00',venue:'Estadio Akron, Guadalajara'},
+  {id:'R32-13',rnd:'R32',num:13,date:'2026-07-04',time:'21:00',venue:'NRG Stadium, Houston'},
+  {id:'R32-14',rnd:'R32',num:14,date:'2026-07-05',time:'00:00',venue:'Soldier Field, Chicago'},
+  {id:'R32-15',rnd:'R32',num:15,date:'2026-07-05',time:'21:00',venue:'Lumen Field, Seattle'},
+  {id:'R32-16',rnd:'R32',num:16,date:'2026-07-06',time:'00:00',venue:'Estadio BBVA, Monterrey'},
+  // R16
+  {id:'R16-1',rnd:'R16',num:1,date:'2026-07-07',time:'21:00',venue:'MetLife Stadium, New Jersey'},
+  {id:'R16-2',rnd:'R16',num:2,date:'2026-07-08',time:'00:00',venue:'AT&T Stadium, Dallas'},
+  {id:'R16-3',rnd:'R16',num:3,date:'2026-07-08',time:'21:00',venue:'Hard Rock Stadium, Miami'},
+  {id:'R16-4',rnd:'R16',num:4,date:'2026-07-09',time:'00:00',venue:'SoFi Stadium, Los Angeles'},
+  {id:'R16-5',rnd:'R16',num:5,date:'2026-07-09',time:'21:00',venue:'Gillette Stadium, Boston'},
+  {id:'R16-6',rnd:'R16',num:6,date:'2026-07-10',time:'00:00',venue:'Arrowhead Stadium, Kansas City'},
+  {id:'R16-7',rnd:'R16',num:7,date:'2026-07-10',time:'21:00',venue:'Lincoln Financial Field, Philadelphia'},
+  {id:'R16-8',rnd:'R16',num:8,date:'2026-07-11',time:'00:00',venue:'Levi\'s Stadium, San Francisco'},
+  // QF
+  {id:'QF-1',rnd:'QF',num:1,date:'2026-07-12',time:'21:00',venue:'AT&T Stadium, Dallas'},
+  {id:'QF-2',rnd:'QF',num:2,date:'2026-07-13',time:'00:00',venue:'SoFi Stadium, Los Angeles'},
+  {id:'QF-3',rnd:'QF',num:3,date:'2026-07-13',time:'21:00',venue:'Hard Rock Stadium, Miami'},
+  {id:'QF-4',rnd:'QF',num:4,date:'2026-07-14',time:'00:00',venue:'Gillette Stadium, Boston'},
+  // SF
+  {id:'SF-1',rnd:'SF',num:1,date:'2026-07-15',time:'21:00',venue:'AT&T Stadium, Dallas'},
+  {id:'SF-2',rnd:'SF',num:2,date:'2026-07-16',time:'21:00',venue:'MetLife Stadium, New Jersey'},
+  // P3 + FIN
+  {id:'P3',rnd:'P3',num:1,date:'2026-07-19',time:'21:00',venue:'Hard Rock Stadium, Miami'},
+  {id:'FIN',rnd:'FIN',num:1,date:'2026-07-19',time:'22:00',venue:'MetLife Stadium, New Jersey'},
+];
+const KOGAMES=KGD.map(g=>({...g,t1:null,t2:null,g:null,md:null,ko:true}));
+const ALL=[...GAMES,...KOGAMES];
+
+// ── STATE ─────────────────────────────────────────────────────
+const SK='wm2026v1',PIN='2026';
+const COLS=['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#1abc9c','#e67e22','#e91e63','#00bcd4','#cddc39'];
+let S={players:[],myId:null,tips:{},results:{},koTeams:{},winnerTips:{},adm:false};
+function load(){try{const s=JSON.parse(localStorage.getItem(SK));if(s)Object.assign(S,s)}catch(e){}S.adm=false}
+function save(){const s={...S,adm:false};localStorage.setItem(SK,JSON.stringify(s))}
+load();
+function me(){return S.players.find(p=>p.id===S.myId)||null}
+function col(i){return COLS[i%COLS.length]}
+function fl(t){return FL[t]||'🏳️'}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+
+// ── SCORING ────────────────────────────────────────────────────
+function pts(tip,res,ko){
+  if(!tip||!res||res.a==null||res.b==null)return null;
+  const ta=+tip.a,tb=+tip.b,ra=+res.a,rb=+res.b;
+  const m=ko?1.5:1;
+  if(ta===ra&&tb===rb)return Math.round(4*m);
+  if(Math.sign(ta-tb)===Math.sign(ra-rb))return Math.round(2*m);
+  return 0;
+}
+function pStats(pid){
+  const tips=S.tips[pid]||{};
+  let tot=0,ex=0,tn=0,gms=0;
+  ALL.forEach(g=>{
+    const r=S.results[g.id],t=tips[g.id],p=pts(t,r,g.ko);
+    if(p!==null){tot+=p;gms++;if(p>=4)ex++;else if(p>0)tn++}
+  });
+  return{tot,ex,tn,gms};
+}
+function lb(){
+  return S.players.map((p,i)=>({...p,i,...pStats(p.id)}))
+    .sort((a,b)=>b.tot-a.tot||b.ex-a.ex||a.i-b.i);
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+let cv='lb',gf='all';
+function sv(v){
+  cv=v;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('t-'+v)?.classList.add('on');
+  render();
+}
+function render(){
+  const el=document.getElementById('cnt');
+  if(cv==='lb')el.innerHTML=rLB();
+  else if(cv==='games')el.innerHTML=rGames();
+  else if(cv==='tips')el.innerHTML=rTips();
+  else if(cv==='admin')el.innerHTML=rAdmin();
+  el.scrollTop=0;postRender();
+}
+function fd(date,time){
+  const d=new Date(date+'T00:00:00');
+  return d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})+' · '+time+' Uhr';
+}
+
+// LEADERBOARD
+function rLB(){
+  const rows=lb();
+  const done=ALL.filter(g=>S.results[g.id]).length;
+  const ri=['🥇','🥈','🥉'];
+  let h=`<div class="vw on">
+  <div class="stats">
+    <div class="stat"><div class="sn">${S.players.length}</div><div class="sl">Tipper</div></div>
+    <div class="stat"><div class="sn">${done}</div><div class="sl">Ergebnisse</div></div>
+    <div class="stat"><div class="sn">${ALL.length}</div><div class="sl">Spiele</div></div>
+  </div>`;
+  if(!rows.length){
+    h+=`<div class="empty"><div class="big">⚽</div><p>Noch keine Tipper.<br>Oben rechts <strong>Anmelden</strong>.</p></div>`;
+  } else {
+    rows.forEach((p,i)=>{
+      const rs=i===0?'color:#ffd700':i===1?'color:#c0c0c0':i===2?'color:#cd7f32':'';
+      const rk=i<3?ri[i]:(i+1)+'.';
+      const isme=p.id===S.myId;
+      h+=`<div class="lbr${isme?' me':''}">
+        <div class="lbrk" style="${rs}">${rk}</div>
+        <div class="ava" style="background:${p.color}22;color:${p.color}">${p.name[0].toUpperCase()}</div>
+        <div class="lbi">
+          <div class="lbn">${p.name}${isme?' <span style="font-size:10px;color:var(--gold)">(Du)</span>':''}</div>
+          <div class="lbs">${p.ex}× Exakt · ${p.tn}× Tendenz · ${p.gms} Spiele</div>
+        </div>
+        <div class="lbp">${p.tot}</div>
+      </div>`;
+    });
+  }
+  h+=`<div class="card" style="margin-top:8px">
+    <div class="clbl">Punktewertung</div>
+    <div class="leg">
+      <div class="legr"><div class="legd" style="background:var(--gl)"></div><strong>4 Punkte</strong> – Exaktes Ergebnis</div>
+      <div class="legr"><div class="legd" style="background:var(--blue)"></div><strong>2 Punkte</strong> – Richtige Tendenz</div>
+      <div class="legr"><div class="legd" style="background:var(--red)"></div><strong>0 Punkte</strong> – Falscher Tipp</div>
+      <div class="legr"><div class="legd" style="background:var(--gold)"></div>K.O.-Runden: ×1,5 Multiplikator</div>
+    </div>
+  </div></div>`;
+  return h;
+}
+
+// SPIELPLAN
+function rGames(){
+  const fls=[{k:'all',l:'Alle'},...'ABCDEFGHIJKL'.split('').map(g=>({k:g,l:'Gr.'+g})),
+    {k:'R32',l:'32tel'},{k:'R16',l:'Achtel'},{k:'QF',l:'Viertel'},{k:'SF',l:'Halb'},{k:'FIN',l:'Finale'}];
+  let h=`<div class="vw on"><div class="chips">`;
+  fls.forEach(f=>h+=`<div class="chip${gf===f.k?' on':''}" onclick="sf('${f.k}')">${f.l}</div>`);
+  h+=`</div>`;
+  let ls=null;
+  ALL.forEach(g=>{
+    if(gf!=='all'&&g.g!==gf&&g.rnd!==gf)return;
+    const sec=g.ko?(KRL[g.rnd]||g.rnd):('Gruppe '+g.g);
+    if(sec!==ls){h+=`<div class="gh">${sec}</div>`;ls=sec}
+    h+=gCard(g,false,null);
+  });
+  return h+'</div>';
+}
+
+// MY TIPS
+function rTips(){
+  const p=me();
+  let h=`<div class="vw on">`;
+  if(!p){
+    h+=`<div class="empty"><div class="big">👆</div><p>Bitte <strong>Anmelden</strong> oben rechts.</p>
+    <button class="btn bg bbl" style="margin-top:16px" onclick="openOv()">Anmelden</button></div></div>`;
+    return h;
+  }
+  const st=pStats(p.id);
+  const w=S.winnerTips[p.id]||'';
+  h+=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px;
+    background:var(--bg2);border:1px solid var(--bd);border-radius:12px">
+    <div class="ava" style="width:46px;height:46px;font-size:22px;background:${p.color}22;color:${p.color}">${p.name[0].toUpperCase()}</div>
+    <div style="flex:1">
+      <div style="font-weight:800;font-size:16px">${p.name}</div>
+      <div style="font-size:12px;color:var(--mu)">${st.tot} Punkte · ${st.ex}× Exakt · ${st.tn}× Tendenz</div>
+    </div>
+  </div>`;
+  h+=`<div class="wcard">
+    <div class="wtitle">🏆 Turniersieger-Tipp (+6 Bonuspunkte)</div>
+    <select onchange="saveWT(this.value)">
+      <option value="">-- Weltmeister wählen --</option>
+      ${Object.keys(FL).map(t=>`<option value="${t}"${w===t?' selected':''}>${fl(t)} ${t}</option>`).join('')}
+    </select>
+  </div>`;
+  h+=`<div class="gh" style="margin-top:0">Gruppenphase</div>`;
+  let lg=null;
+  GAMES.forEach(g=>{
+    if(g.g!==lg){h+=`<div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;margin:10px 0 5px;letter-spacing:1px">Gruppe ${g.g}</div>`;lg=g.g}
+    h+=gCard(g,true,p.id);
+  });
+  h+=`<div class="gh">K.O.-Runde</div>`;
+  let lr=null;
+  KOGAMES.forEach(g=>{
+    if(g.rnd!==lr){h+=`<div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;margin:10px 0 5px;letter-spacing:1px">${KRL[g.rnd]}</div>`;lr=g.rnd}
+    const t1=S.koTeams[g.id]?.t1||g.t1,t2=S.koTeams[g.id]?.t2||g.t2;
+    if(!t1&&!t2){
+      h+=`<div class="gc"><div class="gm"><span class="gbdg">${KRL[g.rnd]} ${g.num}</span><span>${fd(g.date,g.time)}</span></div>
+      <div style="padding:14px;text-align:center;color:var(--mu);font-size:12px">⏳ Teams noch nicht bekannt</div></div>`;
+    }else h+=gCard({...g,t1,t2},true,p.id);
+  });
+  return h+'</div>';
+}
+
+// ADMIN
+function rAdmin(){
+  let h=`<div class="vw on">`;
+  if(!S.adm){
+    h+=`<div class="alck"><div class="lk">🔒</div><p>Admin-PIN eingeben um Ergebnisse zu verwalten.</p>
+    <input type="password" id="pi" placeholder="PIN" style="max-width:180px;text-align:center;display:block;margin:0 auto 12px">
+    <button class="btn bg" onclick="unlk()">Entsperren</button>
+    <p style="font-size:11px;color:var(--mu);margin-top:12px">Standard-PIN: 2026</p></div></div>`;
+    return h;
+  }
+  h+=`<div class="sh">Spieler</div><div class="card">`;
+  S.players.forEach(p=>{
+    h+=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div class="ava" style="width:36px;height:36px;font-size:16px;background:${p.color}22;color:${p.color}">${p.name[0].toUpperCase()}</div>
+      <span style="flex:1;font-weight:600">${p.name}</span>
+      <button class="btn br bsm" onclick="delP('${p.id}')">×</button>
+    </div>`;
+  });
+  h+=`<div style="display:flex;gap:8px;margin-top:8px">
+    <input type="text" id="anp" placeholder="Name..." style="flex:1">
+    <button class="btn bg bsm" onclick="admAddP()">+ Hinzufügen</button>
+  </div></div>`;
+  h+=`<div class="sh">Gruppenphase Ergebnisse</div>`;
+  let lg=null;
+  GAMES.forEach(g=>{
+    if(g.g!==lg){h+=`<div class="gh">Gruppe ${g.g}</div>`;lg=g.g}
+    h+=aRow(g);
+  });
+  h+=`<div class="sh">K.O.-Runde</div>`;
+  let lr=null;
+  KOGAMES.forEach(g=>{
+    if(g.rnd!==lr){h+=`<div class="gh">${KRL[g.rnd]}</div>`;lr=g.rnd}
+    h+=aKORow(g);
+  });
+  h+=`<div class="sh">Export / Import</div><div class="card">
+    <button class="btn bgr bbl bsm" onclick="doExp()">📤 Daten exportieren (in Zwischenablage)</button>
+    <div style="margin-top:10px">
+      <textarea id="impbox" rows="3" placeholder="Export-Code hier einfügen..."></textarea>
+      <button class="btn bg bbl bsm" style="margin-top:6px" onclick="doImp()">📥 Importieren</button>
+    </div>
+  </div></div>`;
+  return h;
+}
+function aRow(g){
+  const r=S.results[g.id];
+  return `<div class="gc${r?' done':''}" style="margin-bottom:6px">
+    <div class="gm"><span>${fl(g.t1)} ${g.t1} vs ${fl(g.t2)} ${g.t2}</span><span>${fd(g.date,g.time)}</span></div>
+    <div class="rrow">
+      <div class="rteam">${fl(g.t1)} <span>${g.t1}</span></div>
+      <input type="number" class="ri" id="ra_${g.id}" min="0" max="20" value="${r?.a??''}" placeholder="?">
+      <span class="rsep">:</span>
+      <input type="number" class="ri" id="rb_${g.id}" min="0" max="20" value="${r?.b??''}" placeholder="?">
+      <div class="rteam rt"><span>${g.t2}</span> ${fl(g.t2)}</div>
+    </div>
+    <div style="display:flex;gap:6px;padding:0 12px 10px">
+      <button class="btn bg bsm" style="flex:1" onclick="sRes('${g.id}')">Speichern</button>
+      ${r?`<button class="btn br bsm" onclick="dRes('${g.id}')">✕</button>`:''}
+    </div>
+  </div>`;
+}
+function aKORow(g){
+  const r=S.results[g.id],kt=S.koTeams[g.id]||{};
+  return `<div class="gc${r?' done':''}" style="margin-bottom:6px">
+    <div class="gm"><span>${KRL[g.rnd]} ${g.num}</span><span>${fd(g.date,g.time)}</span></div>
+    <div style="padding:8px 12px;display:grid;grid-template-columns:1fr auto auto auto 1fr;gap:6px;align-items:center">
+      <input type="text" style="font-size:12px;padding:6px" id="kt1_${g.id}" placeholder="Team 1" value="${kt.t1||g.t1||''}">
+      <input type="number" class="ri" id="ra_${g.id}" min="0" max="20" value="${r?.a??''}" placeholder="?">
+      <span class="rsep">:</span>
+      <input type="number" class="ri" id="rb_${g.id}" min="0" max="20" value="${r?.b??''}" placeholder="?">
+      <input type="text" style="font-size:12px;padding:6px;text-align:right" id="kt2_${g.id}" placeholder="Team 2" value="${kt.t2||g.t2||''}">
+    </div>
+    <div style="display:flex;gap:6px;padding:0 12px 10px">
+      <button class="btn bg bsm" style="flex:1" onclick="sKO('${g.id}')">Speichern</button>
+      ${r?`<button class="btn br bsm" onclick="dRes('${g.id}')">✕</button>`:''}
+    </div>
+  </div>`;
+}
+
+// GAME CARD
+function gCard(g,wt,pid){
+  const t1=g.t1||'?',t2=g.t2||'?';
+  if(t1==='?'&&t2==='?')return'';
+  const r=S.results[g.id],tip=pid?(S.tips[pid]||{})[g.id]:null;
+  const p=tip&&r?pts(tip,r,g.ko):null;
+  const done=!!r;
+  const now=new Date(),gt=new Date(g.date+'T'+(g.time||'00:00')+':00');
+  const live=now>=gt&&now<new Date(gt.getTime()+130*60000);
+  const fut=now<gt;
+  let sn,sc='';
+  if(done){sn=`${r.a}:${r.b}`;sc=' res'} else if(tip){sn=`${tip.a}:${tip.b}`} else{sn='–:–'}
+  let pb='';
+  if(p!==null){
+    if(p>=4)pb=`<div class="pb ex">⭐ ${p} Pkt</div>`;
+    else if(p>0)pb=`<div class="pb tn">✓ ${p} Pkt</div>`;
+    else pb=`<div class="pb ms">✗ 0</div>`;
+  }
+  const lbl=g.ko?`${KRL[g.rnd]} ${g.num}`:`Gruppe ${g.g} · Sp.${g.md}`;
+  let h=`<div class="gc${done?' done':''}${tip?' tip':''}">
+    <div class="gm">
+      <span class="gbdg">${lbl}</span>
+      <span>${live?'<span class="glive">⬤ LIVE</span>':fd(g.date,g.time||'00:00')}</span>
+    </div>
+    <div class="gg">
+      <div class="gt"><div class="gfl">${fl(t1)}</div><div class="gnm">${t1}</div></div>
+      <div class="gsc">
+        <div class="gsn${sc}">${sn}</div>
+        <div class="gsl">${done?'Ergebnis':tip?'Mein Tipp':'Kein Tipp'}</div>
+        ${pb}
+      </div>
+      <div class="gt"><div class="gfl">${fl(t2)}</div><div class="gnm">${t2}</div></div>
+    </div>`;
+  if(wt&&fut&&pid){
+    const ta=tip?.a??'',tb=tip?.b??'';
+    h+=`<div class="trow">
+      <input class="ti" type="number" min="0" max="20" id="ta_${g.id}" value="${ta}" placeholder="0">
+      <div class="tsep">:</div>
+      <input class="ti" type="number" min="0" max="20" id="tb_${g.id}" value="${tb}" placeholder="0">
+    </div>
+    <button class="tsave" onclick="sT('${g.id}','${pid}')">${tip?'✓ Tipp aktualisieren':'✏️ Tipp speichern'}</button>`;
+  } else if(wt&&!fut&&pid&&!done){
+    h+=`<div style="padding:6px 12px 10px;text-align:center;font-size:11px;color:var(--mu)">Spiel gestartet – kein Tipp mehr möglich</div>`;
+  }
+  return h+'</div>';
+}
+
+// ── HANDLERS ──────────────────────────────────────────────────
+function sf(f){gf=f;render()} window.sf=sf;
+function sT(gid,pid){
+  const a=document.getElementById('ta_'+gid)?.value,b=document.getElementById('tb_'+gid)?.value;
+  if(a===''||b==='')return toast('Bitte beide Tore eingeben!');
+  if(!S.tips[pid])S.tips[pid]={};
+  S.tips[pid][gid]={a:+a,b:+b};save();toast('✓ Tipp gespeichert');render();
+} window.sT=sT;
+function saveWT(t){const p=me();if(!p)return;S.winnerTips[p.id]=t;save();toast('✓ Turniersieger gespeichert')} window.saveWT=saveWT;
+function sRes(gid){
+  const a=document.getElementById('ra_'+gid)?.value,b=document.getElementById('rb_'+gid)?.value;
+  if(a===''||b==='')return toast('Bitte beide Tore eingeben!');
+  S.results[gid]={a:+a,b:+b};save();toast('✓ Ergebnis gespeichert');render();
+} window.sRes=sRes;
+function sKO(gid){
+  const t1=document.getElementById('kt1_'+gid)?.value.trim(),t2=document.getElementById('kt2_'+gid)?.value.trim();
+  const a=document.getElementById('ra_'+gid)?.value,b=document.getElementById('rb_'+gid)?.value;
+  if(t1||t2){S.koTeams[gid]=S.koTeams[gid]||{};if(t1)S.koTeams[gid].t1=t1;if(t2)S.koTeams[gid].t2=t2}
+  if(a!==''&&b!=='')S.results[gid]={a:+a,b:+b};
+  save();toast('✓ Gespeichert');render();
+} window.sKO=sKO;
+function dRes(gid){delete S.results[gid];save();toast('Ergebnis gelöscht');render()} window.dRes=dRes;
+function unlk(){const v=document.getElementById('pi')?.value;if(v===PIN){S.adm=true;render()}else toast('Falscher PIN!')} window.unlk=unlk;
+function delP(id){S.players=S.players.filter(p=>p.id!==id);if(S.myId===id)S.myId=null;save();updBtn();render()} window.delP=delP;
+function admAddP(){
+  const inp=document.getElementById('anp');const nm=inp?.value.trim();if(!nm)return;
+  S.players.push({id:uid(),name:nm,color:col(S.players.length)});save();toast('+'+nm);render();
+} window.admAddP=admAddP;
+function doExp(){
+  const d=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  navigator.clipboard?.writeText(d).then(()=>toast('📤 In Zwischenablage kopiert!'));
+} window.doExp=doExp;
+function doImp(){
+  const b=document.getElementById('impbox');
+  try{const s=JSON.parse(decodeURIComponent(escape(atob(b.value.trim()))));Object.assign(S,s);S.adm=true;save();toast('📥 Importiert!');render()}
+  catch(e){toast('Fehler beim Import!')}
+} window.doImp=doImp;
+
+// PLAYER OVERLAY
+function openOv(){document.getElementById('ov').style.display='flex';renderOvList()} window.openOv=openOv;
+function closeOv(){document.getElementById('ov').style.display='none'} window.closeOv=closeOv;
+function renderOvList(){
+  const el=document.getElementById('ovpl');if(!el)return;
+  if(!S.players.length){el.innerHTML='<div style="text-align:center;color:var(--mu);padding:20px">Noch keine Tipper – unten hinzufügen!</div>';return}
+  el.innerHTML=S.players.map(p=>{
+    const st=pStats(p.id);
+    return `<div class="psi${p.id===S.myId?' on':''}" onclick="selP('${p.id}')">
+      <div class="ava" style="background:${p.color}22;color:${p.color}">${p.name[0].toUpperCase()}</div>
+      <div class="psn">${p.name}</div>
+      <div class="psp">${st.tot} Pkt ${p.id===S.myId?'✓':''}</div>
+    </div>`;
+  }).join('');
+}
+function selP(id){S.myId=id;save();closeOv();updBtn();render()} window.selP=selP;
+function addFromOv(){
+  const inp=document.getElementById('npi');const nm=inp?.value.trim();if(!nm)return;
+  S.players.push({id:uid(),name:nm,color:col(S.players.length)});S.myId=S.players[S.players.length-1].id;
+  save();if(inp)inp.value='';closeOv();updBtn();render();
+} window.addFromOv=addFromOv;
+function updBtn(){const p=me();const el=document.getElementById('pblbl');if(el)el.textContent=p?p.name:'Anmelden'}
+
+// TOAST
+let _tt;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('on'),2200)}
+
+function postRender(){
+  document.getElementById('pi')?.addEventListener('keydown',e=>{if(e.key==='Enter')unlk()});
+  document.getElementById('anp')?.addEventListener('keydown',e=>{if(e.key==='Enter')admAddP()});
+}
+document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
+document.getElementById('npi').addEventListener('keydown',e=>{if(e.key==='Enter')addFromOv()});
+
+// ── INIT ──────────────────────────────────────────────────────
+updBtn();render();
+</script>
+</body>
+</html>
